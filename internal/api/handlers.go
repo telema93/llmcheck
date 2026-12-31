@@ -27,6 +27,7 @@ import (
 
 // Options controls local runtime and test transport injection.
 type Options struct {
+	PublicOrigin       string
 	AutoSync           bool
 	AllowPrivate       bool
 	SkipRecover        bool
@@ -41,6 +42,7 @@ type Options struct {
 	MaxActiveJobsPerIP int
 }
 type Server struct {
+	publicOrigin    *url.URL
 	bankMu          sync.RWMutex
 	bankWriteMu     sync.Mutex
 	releasesMu      sync.Mutex
@@ -198,6 +200,10 @@ type QuestionResult struct {
 }
 
 func New(store *history.Store, opts Options) (*Server, error) {
+	origin, e := parsePublicOrigin(opts.PublicOrigin)
+	if e != nil {
+		return nil, e
+	}
 	b, e := fingerprint.LoadBank()
 	if e != nil {
 		return nil, e
@@ -242,6 +248,7 @@ func New(store *history.Store, opts Options) (*Server, error) {
 		askRate = defaultAskRatePerMin
 	}
 	s := &Server{
+		publicOrigin:  origin,
 		tasks:         map[string]*Task{},
 		store:         store,
 		bank:          b,

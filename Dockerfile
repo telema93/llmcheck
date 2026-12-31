@@ -1,6 +1,8 @@
 # syntax=docker/dockerfile:1
 
 FROM node:22-alpine AS web
+ARG CHANSHUI_PUBLIC_ORIGIN=https://chanshui.dev
+ENV CHANSHUI_PUBLIC_ORIGIN=${CHANSHUI_PUBLIC_ORIGIN}
 WORKDIR /src/web
 COPY web/package.json web/package-lock.json ./
 RUN npm ci
@@ -16,6 +18,8 @@ RUN CGO_ENABLED=0 go build -trimpath -ldflags '-s -w' -o /out/chanshui . \
  && CGO_ENABLED=0 go build -trimpath -ldflags '-s -w' -o /out/feedback-export ./cmd/feedback-export
 
 FROM alpine:3.20
+ARG CHANSHUI_PUBLIC_ORIGIN=https://chanshui.dev
+ENV CHANSHUI_PUBLIC_ORIGIN=${CHANSHUI_PUBLIC_ORIGIN}
 RUN apk add --no-cache ca-certificates \
  && addgroup -S chanshui \
  && adduser -S -G chanshui chanshui

@@ -1,3 +1,4 @@
+import { PUBLIC_ORIGIN, PUBLIC_HOST } from "@/lib/site-origin";
 import "./globals.css";
 import "./styles/home.css";
 import "./styles/report.css";
@@ -16,20 +17,20 @@ export const viewport: Viewport = {
 };
 
 export const metadata: Metadata = {
-  metadataBase: new URL("https://chanshui.dev"),
+  metadataBase: new URL(PUBLIC_ORIGIN),
   title: {
-    default: "中转站检测｜掺水检测站（chanshui.dev）- Claude/DeepSeek/Kimi 降智与原厂审计",
-    template: "%s｜中转站检测 · 掺水检测站（chanshui.dev）",
+    default: `中转站检测｜掺水检测站（${PUBLIC_HOST}）- Claude/DeepSeek/Kimi 降智与原厂审计`,
+    template: `%s｜中转站检测 · 掺水检测站（${PUBLIC_HOST}）`,
   },
   description:
-    "掺水检测站（chanshui.dev）是开源免费的大模型中转站检测与 API 接口审计检测站。支持一键测试中转站降智、隐藏提示词注入、Claude 思维链现签/复签与缓存读写、DeepSeek 原厂 Key 鉴定、Kimi KVV 校验、模型指纹归因与推理识图评测，API Key 仅内存单次使用不落盘。",
+    `掺水检测站（${PUBLIC_HOST}）是开源免费的大模型中转站检测与 API 接口审计检测站。支持一键测试中转站降智、隐藏提示词注入、Claude 思维链现签/复签与缓存读写、DeepSeek 原厂 Key 鉴定、Kimi KVV 校验、模型指纹归因与推理识图评测，API Key 仅内存单次使用不落盘。`,
   applicationName: "掺水检测站",
   keywords: [
     "中转站检测",
     "检测站",
     "掺水检测站",
     "掺水？",
-    "chanshui.dev",
+    `${PUBLIC_HOST}`,
     "大模型中转站检测",
     "AI中转站检测",
     "中转站降智检测",
@@ -54,12 +55,12 @@ export const metadata: Metadata = {
     shortcut: "/favicon.ico",
     apple: [{ url: "/apple-touch-icon.png", sizes: "180x180", type: "image/png" }],
   },
-  alternates: { canonical: "https://chanshui.dev/" },
+  alternates: { canonical: PUBLIC_ORIGIN + "/" },
   openGraph: {
     type: "website",
-    url: "https://chanshui.dev/",
+    url: PUBLIC_ORIGIN + "/",
     siteName: "掺水检测站 · 中转站检测",
-    title: "中转站检测｜掺水检测站（chanshui.dev）- 大模型降智与原厂审计",
+    title: `中转站检测｜掺水检测站（${PUBLIC_HOST}）- 大模型降智与原厂审计`,
     description:
       "开源免费大模型中转站检测站：一键核验模型指纹归因、隐藏提示词注入、Claude 现签/复签与缓存读写、DeepSeek 原厂 Key 鉴定、Kimi KVV 校验与推理识图表现。",
     locale: "zh_CN",
@@ -69,13 +70,13 @@ export const metadata: Metadata = {
         url: "/og-image.png",
         width: 1200,
         height: 630,
-        alt: "掺水检测站（chanshui.dev）— 大模型中转站检测与降智审计",
+        alt: `掺水检测站（${PUBLIC_HOST}）— 大模型中转站检测与降智审计`,
       },
     ],
   },
   twitter: {
     card: "summary_large_image",
-    title: "中转站检测｜掺水检测站（chanshui.dev）- 大模型降智与原厂审计",
+    title: `中转站检测｜掺水检测站（${PUBLIC_HOST}）- 大模型降智与原厂审计`,
     description:
       "开源免费大模型中转站检测站：模型指纹归因、隐藏注入、Claude 现签复签、DeepSeek 原厂鉴定、Kimi KVV 校验与推理识图评测。",
     images: ["/og-image.png"],
@@ -98,10 +99,10 @@ const SITE_JSON_LD = JSON.stringify({
   "@graph": [
     {
       "@type": "WebSite",
-      "@id": "https://chanshui.dev/#website",
-      url: "https://chanshui.dev/",
+      "@id": PUBLIC_ORIGIN + "/#website",
+      url: PUBLIC_ORIGIN + "/",
       name: "掺水检测站",
-      alternateName: ["中转站检测", "掺水？模型检测站", "模型检测站", "chanshui.dev", "Chanshui"],
+      alternateName: ["中转站检测", "掺水？模型检测站", "模型检测站", `${PUBLIC_HOST}`, "Chanshui"],
       description:
         "开源免费的大模型中转站检测与 API 接口审计检测站，支持降智检测、模型指纹归因、隐藏注入、Claude 现签复签、DeepSeek 原厂鉴定与 Kimi KVV 校验。",
       inLanguage: ["zh-CN", "en", "zh-Hant", "ja", "ko", "ru"],
@@ -109,10 +110,10 @@ const SITE_JSON_LD = JSON.stringify({
     },
     {
       "@type": "WebApplication",
-      "@id": "https://chanshui.dev/#app",
-      name: "掺水检测站（chanshui.dev）",
+      "@id": PUBLIC_ORIGIN + "/#app",
+      name: `掺水检测站（${PUBLIC_HOST}）`,
       alternateName: "大模型中转站检测站",
-      url: "https://chanshui.dev/",
+      url: PUBLIC_ORIGIN + "/",
       applicationCategory: "DeveloperApplication",
       operatingSystem: "Any",
       isAccessibleForFree: true,

@@ -1,9 +1,13 @@
 services:
   chanshui:
-    build: .
+    build:
+      context: .
+      args:
+        CHANSHUI_PUBLIC_ORIGIN: ${CHANSHUI_PUBLIC_ORIGIN:-https://chanshui.dev}
     ports:
       - "127.0.0.1:8770:8770"
     environment:
+      CHANSHUI_PUBLIC_ORIGIN: ${CHANSHUI_PUBLIC_ORIGIN:-https://chanshui.dev}
       CHANSHUI_ADMIN_TOKEN: ${CHANSHUI_ADMIN_TOKEN:?set CHANSHUI_ADMIN_TOKEN in .env}
     volumes:
       - chanshui-data:/data

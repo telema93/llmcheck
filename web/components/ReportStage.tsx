@@ -1,4 +1,5 @@
 "use client";
+import { PUBLIC_HOST } from "@/lib/site-origin";
 import Icon from "@/components/Icon";
 import type { VerifyReportResponse } from "@/lib/api";
 import { translateError } from "@/lib/error-i18n";
@@ -25,7 +26,7 @@ export function ProvenanceBanner({ state, data, error, verifySig }: ProvenanceBa
         <i className="provenance-spin is-round" aria-hidden="true" />
         <div className="provenance-copy">
           <strong>{tr("正在核验官方证书签名…")}</strong>
-          <p>{tr("正在向 chanshui.dev 官方服务端比对 HMAC 防伪签章")}</p>
+          <p>{tr("正在向 chanshui.dev 官方服务端比对 HMAC 防伪签章").replaceAll("chanshui.dev", PUBLIC_HOST)}</p>
         </div>
       </section>
     );
@@ -51,7 +52,7 @@ export function ProvenanceBanner({ state, data, error, verifySig }: ProvenanceBa
           <Icon name="shield" width="20" height="20" />
         </span>
         <div className="provenance-copy">
-          <strong>{tr("chanshui.dev 官方原版报告 · 溯源验真通过")}</strong>
+          <strong>{tr("chanshui.dev 官方原版报告 · 溯源验真通过").replaceAll("chanshui.dev", PUBLIC_HOST)}</strong>
           <p>{tr("此页面与扫码证书签名完全一致（30 天内有效）")}</p>
           <div className="provenance-meta">
             {data.cert_no ? (
@@ -106,7 +107,7 @@ export function ProvenanceBanner({ state, data, error, verifySig }: ProvenanceBa
           <Icon name="refresh" width="20" height="20" />
         </span>
         <div className="provenance-copy">
-          <strong>{tr("chanshui.dev 原始签发证书 · 报告已按新规则重评")}</strong>
+          <strong>{tr("chanshui.dev 原始签发证书 · 报告已按新规则重评").replaceAll("chanshui.dev", PUBLIC_HOST)}</strong>
           <p>{detail}</p>
           <div className="provenance-meta">
             {data.cert_no ? (
@@ -160,7 +161,7 @@ export function ProvenanceBanner({ state, data, error, verifySig }: ProvenanceBa
         </span>
         <div className="provenance-copy">
           <strong>{tr("溯源签名不匹配 · 证书可能已被篡改")}</strong>
-          <p>{tr("二维码签名与 chanshui.dev 官方记录不符，请以本页在线数据为准")}</p>
+          <p>{tr("二维码签名与 chanshui.dev 官方记录不符，请以本页在线数据为准").replaceAll("chanshui.dev", PUBLIC_HOST)}</p>
           <div className="provenance-meta">
             {data?.cert_no ? (
               <span className="provenance-pill is-pill">

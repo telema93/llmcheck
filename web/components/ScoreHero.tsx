@@ -1,4 +1,5 @@
 "use client";
+import { PUBLIC_HOST, publicReportURL } from "@/lib/site-origin";
 import { useEffect, useRef, useState } from "react";
 import type { CSSProperties } from "react";
 import AnimatedNumber from "@/components/AnimatedNumber";
@@ -302,7 +303,7 @@ export default function ScoreHero({
       createdAt,
       verdict,
       fp,
-      cert: cert ?? (reportId ? { cert_no: "", sig: "", verify_url: `https://chanshui.dev/history?id=${encodeURIComponent(reportId)}`, issued_at: createdAt, issuer: "chanshui.dev" } : undefined),
+      cert: cert ?? (reportId ? { cert_no: "", sig: "", verify_url: publicReportURL(reportId), issued_at: createdAt, issuer: PUBLIC_HOST } : undefined),
       siteAlias: siteAlias?.trim() || undefined,
       theme,
       accent,

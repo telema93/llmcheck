@@ -48,7 +48,7 @@ func TestCertificateVerifyAndBadgeEndpointsAndBlueGreenParity(t *testing.T) {
 	defer s1.Close()
 
 	// Second blue-green instance sharing the same SQLite DB must load the exact same HMAC secret.
-	s2, err := New(db, Options{AllowPrivate: true, SkipRecover: true})
+	s2, err := New(db, Options{AllowPrivate: true, SkipRecover: true, PublicOrigin: "https://check.example.test:8443/"})
 	if err != nil {
 		t.Fatal(err)
 	}
@@ -117,6 +117,10 @@ func TestCertificateVerifyAndBadgeEndpointsAndBlueGreenParity(t *testing.T) {
 		t.Fatalf("verify without sig failed: %+v", vRes)
 	}
 
+	if vRes.Issuer != "check.example.test:8443" || vRes.VerifyURL != "https://check.example.test:8443/history?id="+id+"&verify="+rep.Cert.Sig {
+		t.Fatalf("custom origin missing from certificate: %+v", vRes)
+	}
+
 	// Verify with matching ?sig=
 	vGood := getJSON(t, s2.Handler(), "/api/reports/"+id+"/verify?sig="+rep.Cert.Sig)
 	if vGood.Code != http.StatusOK || !strings.Contains(vGood.Body.String(), `"verified":true`) || !strings.Contains(vGood.Body.String(), `"tampered":false`) {
@@ -141,7 +145,7 @@ func TestCertificateVerifyAndBadgeEndpointsAndBlueGreenParity(t *testing.T) {
 	if cc := badgeW.Header().Get("Cache-Control"); cc != "public, max-age=300" {
 		t.Fatalf("Cache-Control = %q", cc)
 	}
-	if !strings.Contains(badgeW.Body.String(), "chanshui.dev") || !strings.Contains(badgeW.Body.String(), "claude-opus-5-5 · 96/100") {
+	if !strings.Contains(badgeW.Body.String(), "check.example.test:8443") || !strings.Contains(badgeW.Body.String(), "claude-opus-5-5 · 96/100") {
 		t.Fatalf("badge content unexpected: %s", badgeW.Body.String())
 	}
 

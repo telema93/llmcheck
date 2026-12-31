@@ -39,21 +39,22 @@ test("Every route layout has unique, non-short titles and descriptions, canonica
   };
   const titles = new Set();
   for (const [name, src] of Object.entries(files)) {
-    const tMatch = src.match(/(?:default|absolute):\s*"([^"]+)"/);
+    const tMatch = src.match(/(?:default|absolute):\s*(["`])(.+?)\1/);
     assert.ok(tMatch, `${name} layout missing title`);
-    assert.ok(tMatch[1].length >= 25, `${name} title too short for Bing (${tMatch[1].length} chars): ${tMatch[1]}`);
-    assert.ok(!titles.has(tMatch[1]), `duplicate title across routes: ${tMatch[1]}`);
-    titles.add(tMatch[1]);
+    assert.ok(tMatch[2].length >= 25, `${name} title too short for Bing (${tMatch[2].length} chars): ${tMatch[2]}`);
+    assert.ok(!titles.has(tMatch[2]), `duplicate title across routes: ${tMatch[2]}`);
+    titles.add(tMatch[2]);
 
-    const dMatch = src.match(/description:\s*\n?\s*"([^"]+)"/);
+    const dMatch = src.match(/description:\s*(["`])(.+?)\1/);
     assert.ok(dMatch, `${name} layout missing description`);
-    assert.ok(dMatch[1].length >= 60, `${name} description too short for Bing (${dMatch[1].length} chars): ${dMatch[1]}`);
+    assert.ok(dMatch[2].length >= 60, `${name} description too short for Bing (${dMatch[2].length} chars): ${dMatch[2]}`);
   }
+  assert.match(files.root, /metadataBase:\s*new URL\(PUBLIC_ORIGIN\)/);
   assert.match(files.root, /application\/ld\+json/);
   assert.match(files.root, /og-image\.png/);
   assert.match(files.root, /summary_large_image/);
-  assert.match(files.docs, /canonical:\s*"https:\/\/chanshui\.dev\/docs"/);
-  assert.match(files.history, /canonical:\s*"https:\/\/chanshui\.dev\/history"/);
+  assert.match(files.docs, /canonical:\s*PUBLIC_ORIGIN\s*\+\s*"\/docs"/);
+  assert.match(files.history, /canonical:\s*PUBLIC_ORIGIN\s*\+\s*"\/history"/);
   assert.match(files.admin, /index:\s*false/);
 
   // History static boot fallback must include an <h1> so SSR HTML never lacks an h1 tag.

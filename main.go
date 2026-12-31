@@ -56,7 +56,7 @@ func main() {
 		log.Fatal(e)
 	}
 	defer store.Close()
-	apiServer, e := api.New(store, api.Options{AutoSync: true, AllowPrivate: *allowPrivate, SkipRecover: *skipRecover, Workers: *workers, QueueSize: *queue, MaxRequests: *upstream})
+	apiServer, e := api.New(store, api.Options{PublicOrigin: os.Getenv("CHANSHUI_PUBLIC_ORIGIN"), AutoSync: true, AllowPrivate: *allowPrivate, SkipRecover: *skipRecover, Workers: *workers, QueueSize: *queue, MaxRequests: *upstream})
 	if e != nil {
 		log.Fatal(e)
 	}
@@ -95,12 +95,12 @@ func main() {
 			w.Header().Set("X-Robots-Tag", "noindex, nofollow")
 		case cleaned == "/" || cleaned == "/index.html" || cleaned == "/docs" || cleaned == "/docs.html" || cleaned == "/history" || cleaned == "/history.html":
 			cache = "public, no-cache, must-revalidate"
-			canon := "https://chanshui.dev/"
+			canon := apiServer.PublicOrigin() + "/"
 			switch cleaned {
 			case "/docs", "/docs.html":
-				canon = "https://chanshui.dev/docs"
+				canon = apiServer.PublicOrigin() + "/docs"
 			case "/history", "/history.html":
-				canon = "https://chanshui.dev/history"
+				canon = apiServer.PublicOrigin() + "/history"
 			}
 			w.Header().Set("Link", fmt.Sprintf("<%s>; rel=\"canonical\"", canon))
 		}

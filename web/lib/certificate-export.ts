@@ -3,6 +3,7 @@
 // Canvas rendering executes in browsers at 2x HiDPI with crisp vector seals and ISO-18004 QR codes.
 
 import type { DetectVerdict } from "@/lib/api";
+import { PUBLIC_ORIGIN, PUBLIC_HOST, publicReportURL } from "@/lib/site-origin";
 import { translateError } from "@/lib/error-i18n";
 import { drawQRToCanvas } from "@/lib/qr";
 import {
@@ -183,10 +184,10 @@ function resolveCertMeta(input: CertificateInput): ResolvedCertMeta {
   const ymd = formatYYYYMMDDUTC8(issuedRaw);
   const fallbackNo = ymd ? `CS-${ymd}-${shortId}` : `CS-LOCAL-${shortId}`;
   const sig = (input.cert?.sig || "").trim();
-  const issuer = (input.cert?.issuer || "chanshui.dev").trim();
+  const issuer = (input.cert?.issuer || PUBLIC_HOST).trim();
   const fallbackUrl = reportId
-    ? `https://chanshui.dev/history?id=${encodeURIComponent(reportId)}${sig ? `&verify=${encodeURIComponent(sig)}` : ""}`
-    : "https://chanshui.dev";
+    ? publicReportURL(reportId, sig)
+    : PUBLIC_ORIGIN;
 
   return {
     certNo: (input.cert?.cert_no || "").trim() || fallbackNo,
@@ -2300,7 +2301,7 @@ export function renderCertificateCanvas(input: CertificateInput): HTMLCanvasElem
   ctx.fillText(
     fitTextSingleLine(
       ctx,
-      tr("30 天内在线原样可验 · 微信 / 手机相机扫码核验是否为 chanshui.dev 官方出具"),
+      tr("30 天内在线原样可验 · 微信 / 手机相机扫码核验是否为 chanshui.dev 官方出具").replaceAll("chanshui.dev", PUBLIC_HOST),
       provW,
     ),
     provX,
@@ -2333,8 +2334,8 @@ export function renderCertificateCanvas(input: CertificateInput): HTMLCanvasElem
     drawQRToCanvas(ctx, cert.verifyUrl, qrBoxX + qrPad, qrBoxY + qrPad, qrSize, qrOpts);
   } catch {
     const fallbackQrUrl = input.reportId
-      ? `https://chanshui.dev/history?id=${encodeURIComponent(input.reportId)}`
-      : "https://chanshui.dev";
+      ? publicReportURL(input.reportId)
+      : PUBLIC_ORIGIN;
     drawQRToCanvas(ctx, fallbackQrUrl, qrBoxX + qrPad, qrBoxY + qrPad, qrSize, qrOpts);
   }
 
@@ -2421,7 +2422,7 @@ export function buildBattleReportMarkdown(input: CertificateInput): string {
   const aliasSuffix = input.siteAlias?.trim() ? `（${cleanInline(input.siteAlias)}）` : "";
   const lines: string[] = [];
 
-  lines.push(`### chanshui.dev ${tr("模型通道鉴定战报")} · \`${cleanInline(input.model || "unknown")}\`${aliasSuffix}`);
+  lines.push(`### ${PUBLIC_HOST} ${tr("模型通道鉴定战报")} · \`${cleanInline(input.model || "unknown")}\`${aliasSuffix}`);
   lines.push("");
 
   const scoreLabel = summary.isChannelMode ? tr("渠道真实度") : tr("综合得分");

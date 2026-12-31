@@ -20,7 +20,6 @@ import (
 
 const (
 	certHMACStateKey = "cert_hmac_secret_v1"
-	certIssuer       = "chanshui.dev"
 )
 
 // CertMeta carries cryptographic provenance metadata attached to completed
@@ -133,8 +132,8 @@ func extractLegacyTotalScore(verdict json.RawMessage) (int, bool) {
 	return *doc.GPTOfficial.LegacyTotalScore, true
 }
 
-func certVerifyURL(reportID, sig string) string {
-	return fmt.Sprintf("https://%s/history?id=%s&verify=%s", certIssuer, reportID, sig)
+func (s *Server) certVerifyURL(reportID, sig string) string {
+	return fmt.Sprintf("%s/history?id=%s&verify=%s", s.PublicOrigin(), reportID, sig)
 }
 
 func (s *Server) buildCertMeta(reportID, createdAt, model, status string, expiresAt int64, verdict json.RawMessage) *CertMeta {
@@ -149,10 +148,10 @@ func (s *Server) buildCertMeta(reportID, createdAt, model, status string, expire
 	return &CertMeta{
 		CertNo:    certNo(createdAt, reportID),
 		Sig:       sig,
-		VerifyURL: certVerifyURL(reportID, sig),
+		VerifyURL: s.certVerifyURL(reportID, sig),
 		IssuedAt:  createdAt,
 		ExpiresAt: expiresAt,
-		Issuer:    certIssuer,
+		Issuer:    s.publicOrigin.Host,
 	}
 }
 
@@ -230,7 +229,7 @@ func (s *Server) verifyReport(w http.ResponseWriter, r *http.Request) {
 	score, mode, scoringVersion, _ := extractCertFields(rep.Verdict)
 	expectedSig := certSig(s.certSecret, rep.ReportID, rep.CreatedAt, rep.Model, score, scoringVersion)
 	cno := certNo(rep.CreatedAt, rep.ReportID)
-	vurl := certVerifyURL(rep.ReportID, expectedSig)
+	vurl := s.certVerifyURL(rep.ReportID, expectedSig)
 
 	verified := true
 	tampered := false
@@ -268,7 +267,7 @@ func (s *Server) verifyReport(w http.ResponseWriter, r *http.Request) {
 		"verified":        verified,
 		"tampered":        tampered,
 		"superseded":      superseded,
-		"issuer":          certIssuer,
+		"issuer":          s.publicOrigin.Host,
 		"cert_no":         cno,
 		"report_id":       rep.ReportID,
 		"model":           rep.Model,
@@ -327,15 +326,14 @@ func (s *Server) reportBadge(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 	score, _, _, hasScore := extractCertFields(rep.Verdict)
-	svg := renderBadgeSVG(rep.Model, score, rep.Status, hasScore)
+	svg := renderBadgeSVG(s.publicOrigin.Host, rep.Model, score, rep.Status, hasScore)
 	w.Header().Set("Content-Type", "image/svg+xml; charset=utf-8")
 	w.Header().Set("Cache-Control", "public, max-age=300")
 	w.WriteHeader(http.StatusOK)
 	_, _ = w.Write([]byte(svg))
 }
 
-func renderBadgeSVG(model string, score int, status string, hasScore bool) string {
-	leftText := certIssuer
+func renderBadgeSVG(leftText, model string, score int, status string, hasScore bool) string {
 	modelClean := strings.TrimSpace(model)
 	if modelClean == "" {
 		modelClean = "unknown"
@@ -360,7 +358,7 @@ func renderBadgeSVG(model string, score int, status string, hasScore bool) strin
 		color = "#64748b"
 	}
 
-	leftWidth := 86
+	leftWidth := max(86, utf8.RuneCountInString(leftText)*6+14)
 	rightWidth := utf8.RuneCountInString(rightText)*7 + 22
 	if rightWidth < 96 {
 		rightWidth = 96

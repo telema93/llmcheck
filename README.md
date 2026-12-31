@@ -1,5 +1,28 @@
 # 掺水？ · 模型检测站
 
+## llmcheck fork: run on your own domain
+
+This fork adds `CHANSHUI_PUBLIC_ORIGIN`. It sets the public address used by
+certificate verification links, report shares, QR codes, badges, canonical
+metadata, and crawler files. The report signing logic and model fingerprints
+are unchanged. Without the variable, the original Chanshui address is retained.
+
+Clone `https://github.com/telema93/llmcheck.git` on your server. Copy
+`.env.example` to `.env` and set these values:
+
+```dotenv
+CHANSHUI_PUBLIC_ORIGIN=https://check.example.com
+CHANSHUI_ADMIN_TOKEN=replace-with-a-long-random-token
+```
+
+Generate the admin token with `openssl rand -hex 24` and keep `.env` out of
+Git. The origin is a full HTTP(S) address with no path. Point your HTTPS
+reverse proxy to `127.0.0.1:8770`, then run `docker compose up -d --build`.
+Compose passes the same origin to the Next.js build and Go runtime.
+Rebuild the image when the domain changes. The `chanshui-data` volume keeps
+reports and custom fingerprints across rebuilds.
+
+
 > Self-hosted audit station for LLM gateways and resellers. Check whether a claimed model is actually served, and collect protocol, cache, tool, web, thinking, knowledge-cutoff, IQ and fingerprint evidence.
 
 一个可自托管的模型中转站审计工具。填入网关地址、API Key 和模型名，提交一次检测，得到一份带证据链的报告。Go 服务端 + Next.js 静态前端 + SQLite，单机即可运行。
